@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>PASSWORD | すざ９</title>
+  <style>
+    :root {
+      --bg-color: #0b0b0c;
+      --surface-color: #161618;
+      --border-color: #2c2c30;
+      --text-main: #f0f0f2;
+      --text-sub: #a0a0a8;
+      --accent-color: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+      line-height: 1.75;
+    }
+
+    /* ===== パスワードゲート画面 ===== */
+    #passwordGate {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      text-align: center;
+    }
+
+    .gate-box {
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .gate-title {
+      font-size: 0.95rem;
+      letter-spacing: 0.2em;
+      color: var(--text-sub);
+      margin-bottom: 24px;
+      text-transform: uppercase;
+    }
+
+    .gate-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .gate-input {
+      width: 100%;
+      padding: 12px 16px;
+      background-color: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      color: var(--text-main);
+      font-size: 1rem;
+      letter-spacing: 0.08em;
+      text-align: center;
+      outline: none;
+    }
+
+    .gate-input:focus {
+      border-color: var(--text-sub);
+    }
+
+    .gate-btn {
+      width: 100%;
+      padding: 12px;
+      background-color: var(--accent-color);
+      color: var(--bg-color);
+      border: none;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+    }
+
+    .gate-btn:hover {
+      opacity: 0.85;
+    }
+
+    .gate-error {
+      margin-top: 14px;
+      font-size: 0.85rem;
+      color: #ff8787;
+      min-height: 1.4em;
+    }
+
+    /* ===== メインコンテンツ（初期は非表示） ===== */
+    #mainContent {
+      display: none;
+      padding: 24px 16px 64px;
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+      padding-top: 16px;
+    }
+
+    .album-cover {
+      width: 180px;
+      height: 180px;
+      margin: 0 auto 20px;
+      background-color: var(--surface-color);
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-sub);
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+    }
+
+    .album-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      letter-spacing: 0.12em;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      letter-spacing: 0.08em;
+    }
+
+    section {
+      margin-bottom: 48px;
+    }
+
+    .section-title {
+      font-size: 0.9rem;
+      letter-spacing: 0.15em;
+      color: var(--text-sub);
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 8px;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+    }
+
+    /* 歌詞ボックス */
+    .track-item {
+      background-color: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .track-header {
+      width: 100%;
+      background: none;
+      border: none;
+      color: var(--text-main);
+      padding: 16px 18px;
+      text-align: left;
+      font-size: 1rem;
+      font-weight: 500;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .track-header:hover {
+      background-color: #1f1f22;
+    }
+
+    .track-num {
+      color: var(--text-sub);
+      font-size: 0.85rem;
+      margin-right: 10px;
+    }
+
+    .track-vocal {
+      color: var(--text-sub); /* 灰色 */
+      font-size: 0.82rem;     /* 曲名より少し小さめ */
+      font-weight: 400;       /* 細めにして控えめに */
+      margin-left: 8px;
+    }
+
+    .icon {
+      font-size: 1.2rem;
+      color: var(--text-sub);
+      transition: transform 0.2s ease;
+    }
+
+    .track-item.open .icon {
+      transform: rotate(45deg);
+    }
+
+    .lyrics-box {
+      display: none;
+      padding: 0 18px 22px;
+      border-top: 1px solid var(--border-color);
+      white-space: pre-wrap;
+      font-size: 0.95rem;
+      color: #e2e2e6;
+      line-height: 1.9;
+    }
+
+    .track-item.open .lyrics-box {
+      display: block;
+      padding-top: 18px;
+    }
+
+    /* プチ謎解きエリア（仮） */
+    .riddle-box {
+      background-color: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 24px 20px;
+      text-align: center;
+    }
+
+    .riddle-text {
+      font-size: 0.92rem;
+      color: var(--text-sub);
+      margin-bottom: 18px;
+    }
+
+    .riddle-form {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      max-width: 360px;
+      margin: 0 auto;
+    }
+
+    .riddle-input {
+      flex: 1;
+      padding: 10px 14px;
+      background-color: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .riddle-input:focus {
+      border-color: var(--text-sub);
+    }
+
+    .riddle-btn {
+      padding: 10px 18px;
+      background-color: var(--accent-color);
+      color: var(--bg-color);
+      border: none;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .riddle-btn:hover {
+      opacity: 0.85;
+    }
+
+    .riddle-result {
+      margin-top: 16px;
+      font-size: 0.9rem;
+      min-height: 1.4em;
+    }
+
+    .secret-content {
+      display: none;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border-color);
+      text-align: left;
+      font-size: 0.92rem;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- パスワード入力画面 -->
+  <div id="passwordGate">
+    <div class="gate-box">
+      <p class="gate-title">Enter Password</p>
+      <div class="gate-form">
+        <input type="password" id="gateInput" class="gate-input" placeholder="PASSWORD" autocomplete="off">
+        <button type="button" id="gateBtn" class="gate-btn">ENTER</button>
+      </div>
+      <p id="gateError" class="gate-error"></p>
+    </div>
+  </div>
+
+  <!-- メインコンテンツ（パスワード通過後に表示） -->
+  <div id="mainContent">
+    <div class="container">
+
+      <header>
+        <div class="album-cover">
+          <!-- <img src="cover.jpg" alt="Album Cover"> -->
+          <span>JACKET IMAGE</span>
+        </div>
+        <h1>ALBUM TITLE</h1>
+        <p class="subtitle">PASSWORD | すざ９</p>
+      </header>
+
+      <section id="lyrics">
+        <h2 class="section-title">Lyrics</h2>
+
+        <div class="track-item">
+          <button class="track-header" type="button">
+            <span><span class="track-num">01.</span>ホワイトノイズ<span class="track-vocal">feat.足立レイ</span></span>
+            <span class="icon">+</span>
+          </button>
+          <div class="lyrics-box">大好きなあなたが
+どこかで灰になって散った
+僕らばらばらになった
+そういうもんかと受け取った
+
+嗚呼、静けさに
+僕だけの息遣いが鳴った
+寂しさなんてもんは
+心の奥にしまっておけた
+
+You can feel it now
+and you will freely start.
+手放して只、現在を
+見つめて息をする
+
+Is she freezing now?
+don't know but breathing now.
+悲しみはずっと
+僕の胸で凍てついたまま
+
+喪ってできた余白に
+悲しみばかり埋めようとして
+前が見えなくなるのを
+どこかで分かっている
+
+大好きなあなたが
+どこかで星屑となった
+そこには砂漠があった
+そういうもんかと受け取った
+
+ああ静けさに
+僕というノイズが目立った
+微かな振動を
+確かに受け取った
+
+You can feel it now
+and you will freely start.
+Is she freezing now?
+don't know but breathing now.
+
+You can feel it now
+and you will freely start.
+手放して只、現在を
+見つめて息をする
+
+Is she freezing now?
+don't know but breathing now.
+悲しむよりも
+ただ、健やかに構えていよう。
+</div>
+        </div>
+
+        <div class="track-item">
+          <button class="track-header" type="button">
+            <span><span class="track-num">02.</span>リ：ハビリテーション<span class="track-vocal">feat.雨衣</span></span>
+            <span class="icon">+</span>
+          </button>
+          <div class="lyrics-box">いつまで私　こんな風に
+うずくまって何も見ないふり
+昨日と同じ景色が続く
+終わらない
+リ：ハビリテーション
+
+ふと、目がさめて
+「今日も動けない」
+を自覚する
+息を深く吸う
+布団にハグするまでが
+ルーティンで
+
+ずっと変われずに
+目標もわからずじまい
+ただ余白が続く
+そんな日々です
+
+押し黙れば無くなっていく居場所
+仕方ないって分かっている
+私だって私のこと
+分かっちゃいないのに
+無邪気に「配慮を」なんて
+求められない、子供じゃないのです
+
+日に日に増える代償が積もっている
+次に動き出せるタイミングを待っている
+分かっている、ずっと立ち停まっているよ
+次の作戦が思いつけないから
+
+外が怖くて
+何が怖いかも分からなくて
+大人じゃなくて
+大人が何かも分からないんだ
+
+いつまでわたしこんな風に
+蹲って何も見ないふり
+昨日と同じ景色が続く
+終わらない
+リ：ハビリテーション
+
+夕立が私の気持ちを奪うとき
+いたたまれない思いがしたこと　
+それだって流されていく
+ねえ私、
+何もしてなくなんか、ないのに！
+分からずやの世界だ
+
+ふと、目がさめて
+「今日も動けない」
+を自覚する
+息を深く吸う
+布団にハグするまでが
+ルーティンで
+
+ずっと変われずに
+目標もわからずじまい
+ただ余白が続く
+
+そんな日々をずっと
+変えたいと願う私、絶対
+間違っちゃいないよ
+私の人生への
+私の執念なんだ
+
+息を吸うこと　それ自体が
+正しいんだと思えるように
+私、私、変わる、変える
+この気持ちよ止まないで！
+
+いつまでわたしこんな風に
+蹲って何も見ないふり
+昨日と同じ景色が続く
+終わらない
+リ：ハビリテーション</div>
+        </div>
+
+        <div class="track-item">
+          <button class="track-header" type="button">
+            <span><span class="track-num">03.</span>無垢<span class="track-vocal">feat.足立レイ</span></span>
+            <span class="icon">+</span>
+          </button>
+          <div class="lyrics-box">ひらり、ひらり
+花びらが別れを美しくする春に
+ふわり、ふわり
+鳳蝶が僕らを彩る夏恋し
+いくら待てど止まったまま
+深い悲しみの内ならば
+けれどすぐに時間が経って
+ただ僕らは風に吹かれるさ
+
+震える言葉乗せ
+汚した耳を拭け
+君が歩くなら
+僕も倒れないさ
+
+無垢な心躍る私を止めないで！
+綺麗になろうとする私を止めないで！
+</div>
+        </div>
+
+        <div class="track-item">
+          <button class="track-header" type="button">
+            <span><span class="track-num">04.</span>花束<span class="track-vocal">feat.重音テト</span></span>
+            <span class="icon">+</span>
+          </button>
+          <div class="lyrics-box">雨続きの午後
+ためらった挙句
+味のしない日常なんかに
+ふけってしまった
+
+やるべきことちゃんと
+出来るぐらいには真面目
+でもそれすら生きる術で
+自分じゃない気がしてる
+
+そんな僕には
+甘ったるいケーキなんかが似合うよな
+くだらない悩みも全部甘さで誤魔化せばいい
+思い立って不意にコンビニに来たはいい
+けど、どれもぴんと来なくて何も買わず帰った
+つまり僕はさ、選びたくないんだ
+後悔も執着も引き受けたくないのさ
+また一つ僕は失った
+
+差し出された花束前にして
+身に余るからと拒んでしまうような
+やせ細ってしまった心のままでいた
+その末路で小さく息をした
+
+窓際に飾った写真立て
+春めく景色が綺麗で
+僕の表情も何だか嬉しそうに見えた
+自分一人じゃ何一つ
+選べないような僕には
+学び舎がお似合いだ
+今になって気づいたんだ
+
+ふと駅前の花屋に寄った
+興味本位で一輪を買った
+時間を忘れるほど見惚れていた
+何もかも選べなかったけれど
+美しいこの一輪ぐらいは、なんて
+らしくないか。
+
+差し出された花束前にして
+身に余るからと拒んでしまうような
+やせ細ってしまった心のままでいた
+その末路はすべて僕のせいなんだよ！
+
+だけどもう少し考えさせて
+僕だって選べると思わせて
+希薄なままの存在証明
+らしさだとか全部どうだっていいの
+向かうは内より外へ
+濡れないように傘を持って
+一輪の花を抱えて
+</div>
+        </div>
+
+        <div class="track-item">
+          <button class="track-header" type="button">
+            <span><span class="track-num">05.</span>矛盾<span class="track-vocal">feat.重音テト</span></span>
+            <span class="icon">+</span>
+          </button>
+          <div class="lyrics-box">ああノイズ排した向こう側に
+人はいないよ
+それでも、それでも願うなら
+
+どうしたって
+正しい/間違いが付き物で
+用意した正しい価値観の
+焼き直しばかり
+もうずっと
+「私、正しい？」の繰り返し
+憑依した私じゃない
+誰かの理想像に
+　
+外れ者のはずの僕ら
+気づけば浮かないための努力家
+数字で幸せになると知って
+ミイラ取りがミイラになった
+「愛は努力だよ」なんて
+違うから、違うから
+
+心は知ってる
+心は知ってるんだ
+ずっとこの胸の矛盾を
+何処かで聞いてる
+どこかで聞いてるんだ
+ずっとこの胸のノイズを
+
+心は知ってる
+心は知ってるんだ
+ずっとこの胸の矛盾を
+何処かで聞いてる
+どこかで聞いてるんだ
+ずっとこの胸のノイズを
+
+ああ僕らずっと
+意味もなく愚かさを呪うばかり
+さもすればきっと行く末は
+借り物の魔法使い
+ああ綺麗になって世界から
+ノイズ全て消せばいい
+さもすればきっと行く末は
+「意味」だけの理想世界
+
+どうしたって
+正しいばかりになる世界
+そうやって大人になる
+心に矛盾を残して
+</div>
+        </div>
+
+        <div class="track-item">
+          <button class="track-header" type="button">
+            <span><span class="track-num">06.</span>パスワード<span class="track-vocal">feat.重音テト</span></span>
+            <span class="icon">+</span>
+          </button>
+          <div class="lyrics-box">違う期待希望不安理想像の僕ら
+どこかで同じ心残りを持っていた
+
+痛いぐらい胸に突き刺さったあの歌が何処かで
+「あぁ、流行り病の類か何か」ってあしらわれるのを目にした
+「違うんだよ、この歌は」なんて、言いそうになることもなかった
+このすれちがいは何だか慣れっこだった
+
+言葉は伝わらない
+この気持ちと同じでさ
+僕らが手にした不確かに
+形を持たせるパスポート
+聞いてない、くだらない、味気ない、意味がない
+それでも愛せてしまう理由こそが
+きっと僕らのパスワード
+
+深い深い胸の奥
+踏み入ったことのない
+霧がかって不明瞭なものを
+言葉でそれらしく模った
+それが僕にとっての歌詞だった
+思ったよりこの文字列は
+意味不明な暗号みたいに
+見えるらしいんだ
+作る意味って何だ？
+
+話をしても決して分かち合えなかったもの
+言葉と音で葬ってやることかな
+
+言葉は伝わらない
+この気持ちと同じでさ
+僕らが手にした不確かに
+形を持たせるパスポート
+聞いてない、くだらない、味気ない、意味がない
+それでも愛せてしまう理由こそが
+きっと僕らのパスワード
+</div>
+        </div>
+      </section>
+
+      <section id="secret">
+        <h2 class="section-title">Secret</h2>
+        <div class="riddle-box">
+          <p class="riddle-text">
+            ここに謎解きの問題文やヒントを書きます。<br>
+            （仮の合言葉：<code>secret</code>）
+          </p>
+          <div class="riddle-form">
+            <input type="text" id="answerInput" class="riddle-input" placeholder="合言葉を入力">
+            <button type="button" id="checkBtn" class="riddle-btn">送信</button>
+          </div>
+          <p id="resultMsg" class="riddle-result"></p>
+          <div id="secretContent" class="secret-content">
+            <p><strong>UNLOCKED</strong></p>
+            <p>正解です！ここに隠しメッセージやリンクなどを置けます。</p>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <p>すざ９</p>
+      </footer>
+
+    </div>
+  </div>
+
+  <script>
+    // ===== パスワードゲートの設定 =====
+    const SITE_PASSWORD = 'PASSWORD'; // 好きなパスワードに変更してください
+    const passwordGate = document.getElementById('passwordGate');
+    const mainContent = document.getElementById('mainContent');
+    const gateInput = document.getElementById('gateInput');
+    const gateBtn = document.getElementById('gateBtn');
+    const gateError = document.getElementById('gateError');
+
+    function unlockSite() {
+      passwordGate.style.display = 'none';
+      mainContent.style.display = 'block';
+    }
+
+    if (sessionStorage.getItem('bonus_unlocked') === 'true') {
+      unlockSite();
+    }
+
+    function checkGatePassword() {
+      const value = gateInput.value.trim();
+      if (value === SITE_PASSWORD) {
+        sessionStorage.setItem('bonus_unlocked', 'true');
+        unlockSite();
+      } else {
+        gateError.textContent = 'パスワードが違います';
+        gateInput.value = '';
+        gateInput.focus();
+      }
+    }
+
+    gateBtn.addEventListener('click', checkGatePassword);
+    gateInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') checkGatePassword();
+    });
+
+    // ===== 歌詞アコーディオン =====
+    document.querySelectorAll('.track-header').forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.parentElement.classList.toggle('open');
+      });
+    });
+
+    // ===== プチ謎解き（仮） =====
+    const answerInput = document.getElementById('answerInput');
+    const checkBtn = document.getElementById('checkBtn');
+    const resultMsg = document.getElementById('resultMsg');
+    const secretContent = document.getElementById('secretContent');
+    const CORRECT_ANSWER = 'secret';
+
+    function checkAnswer() {
+      const value = answerInput.value.trim().toLowerCase();
+      if (value === CORRECT_ANSWER) {
+        resultMsg.textContent = 'ロックが解除されました。';
+        resultMsg.style.color = '#8ce99a';
+        secretContent.style.display = 'block';
+      } else if (value === '') {
+        resultMsg.textContent = '文字を入力してください。';
+        resultMsg.style.color = '#a0a0a8';
+      } else {
+        resultMsg.textContent = '違います';
+        resultMsg.style.color = '#ff8787';
+      }
+    }
+
+    checkBtn.addEventListener('click', checkAnswer);
+    answerInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') checkAnswer();
+    });
+  </script>
+</body>
+</html>
